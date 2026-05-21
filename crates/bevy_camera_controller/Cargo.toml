@@ -31,7 +31,7 @@ libm = ["bevy_math/libm"]
 
 # Camera controllers
 free_camera = []
-pan_camera = []
+pan_2d_camera = []
 
 [lints]
 workspace = true

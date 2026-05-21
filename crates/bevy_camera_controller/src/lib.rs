@@ -39,5 +39,5 @@
 #[cfg(feature = "free_camera")]
 pub mod free_camera;
 
-#[cfg(feature = "pan_camera")]
-pub mod pan_camera;
+#[cfg(feature = "pan_2d_camera")]
+pub mod pan_2d_camera;

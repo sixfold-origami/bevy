@@ -1,9 +1,9 @@
 //! A controller for 2D cameras that supports panning, zooming, and rotation.
 //!
-//! To use this controller, add [`PanCameraPlugin`] to your app,
-//! and insert a [`PanCamera`] component into your camera entity.
+//! To use this controller, add [`Pan2dCameraPlugin`] to your app,
+//! and insert a [`Pan2dCamera`] component into your camera entity.
 //!
-//! To configure the settings of this controller, modify the fields of the [`PanCamera`] component.
+//! To configure the settings of this controller, modify the fields of the [`Pan2dCamera`] component.
 
 use bevy_app::{App, Plugin, RunFixedMainLoop, RunFixedMainLoopSystems};
 use bevy_camera::{Camera, RenderTarget};
@@ -21,11 +21,11 @@ use core::{f32::consts::*, fmt};
 
 /// A plugin that enables 2D camera panning and zooming controls.
 ///
-/// Add this plugin to your [`App`] to enable [`PanCamera`] behavior
-/// on any camera entity that has the [`PanCamera`] component.
-pub struct PanCameraPlugin;
+/// Add this plugin to your [`App`] to enable [`Pan2dCamera`] behavior
+/// on any camera entity that has the [`Pan2dCamera`] component.
+pub struct Pan2dCameraPlugin;
 
-impl Plugin for PanCameraPlugin {
+impl Plugin for Pan2dCameraPlugin {
     fn build(&self, app: &mut App) {
         app.add_systems(
             RunFixedMainLoop,
@@ -39,10 +39,10 @@ impl Plugin for PanCameraPlugin {
 /// Configuration and state for a 2D panning camera controller.
 ///
 /// Add this component to a [`Camera`] entity to enable keyboard and mouse controls
-/// for panning, zooming, and optional rotation. Requires the [`PanCameraPlugin`].
+/// for panning, zooming, and optional rotation. Requires the [`Pan2dCameraPlugin`].
 #[derive(Component)]
-pub struct PanCamera {
-    /// Enables this [`PanCamera`] when `true`.
+pub struct Pan2dCamera {
+    /// Enables this [`Pan2dCamera`] when `true`.
     pub enabled: bool,
     /// Current zoom level (factor applied to camera scale).
     pub zoom_factor: f32,
@@ -56,7 +56,7 @@ pub struct PanCamera {
     pub key_zoom_in: Option<KeyCode>,
     /// [`KeyCode`] to zoom out.
     pub key_zoom_out: Option<KeyCode>,
-    /// This [`PanCamera`]'s translation speed.
+    /// This [`Pan2dCamera`]'s translation speed.
     pub pan_speed: f32,
     /// [`KeyCode`] for upward translation.
     pub key_up: Option<KeyCode>,
@@ -76,7 +76,7 @@ pub struct PanCamera {
     pub mouse_pan_settings: MousePanSettings,
 }
 
-/// Settings for mouse panning for the [`PanCamera`] controller.
+/// Settings for mouse panning for the [`Pan2dCamera`] controller.
 pub struct MousePanSettings {
     /// Whether the mouse panning is enabled.
     pub enabled: bool,
@@ -84,7 +84,7 @@ pub struct MousePanSettings {
     pub button: MouseButton,
 }
 
-/// Provides the default values for the `PanCamera` controller.
+/// Provides the default values for the `Pan2dCamera` controller.
 ///
 /// The default settings are:
 /// - Zoom factor: 1.0
@@ -97,10 +97,10 @@ pub struct MousePanSettings {
 /// - Move left/right: A/D
 /// - Rotation speed: PI (radians per second)
 /// - Rotation ccw/cw: Q/E
-impl Default for PanCamera {
-    /// Provides the default values for the `PanCamera` controller.
+impl Default for Pan2dCamera {
+    /// Provides the default values for the `Pan2dCamera` controller.
     ///
-    /// Users can override these values by manually creating a `PanCamera` instance
+    /// Users can override these values by manually creating a `Pan2dCamera` instance
     /// or modifying the default instance.
     fn default() -> Self {
         Self {
@@ -127,18 +127,18 @@ impl Default for PanCamera {
     }
 }
 
-impl PanCamera {
+impl Pan2dCamera {
     fn key_to_string(key: &Option<KeyCode>) -> String {
         key.map_or("None".to_string(), |k| format!("{:?}", k))
     }
 }
 
-impl fmt::Display for PanCamera {
+impl fmt::Display for Pan2dCamera {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(
             f,
             "
-PanCamera Controls:
+Pan2dCamera Controls:
   Move Up / Down    - {} / {}
   Move Left / Right - {} / {}
   Rotate CCW / CW   - {} / {}
@@ -156,10 +156,10 @@ PanCamera Controls:
     }
 }
 
-/// This system is typically added via the [`PanCameraPlugin`].
+/// This system is typically added via the [`Pan2dCameraPlugin`].
 ///
 /// Reads inputs and then moves the camera entity according
-/// to the settings given in [`PanCamera`].
+/// to the settings given in [`Pan2dCamera`].
 ///
 /// **Note**: The zoom applied in this controller is linear. The zoom factor is directly adjusted
 /// based on the input (either from the mouse scroll or keyboard).
@@ -167,7 +167,7 @@ fn run_pancamera_controller(
     time: Res<Time<Real>>,
     key_input: Res<ButtonInput<KeyCode>>,
     accumulated_mouse_scroll: Res<AccumulatedMouseScroll>,
-    mut query: Query<(&mut Transform, &mut PanCamera), With<Camera>>,
+    mut query: Query<(&mut Transform, &mut Pan2dCamera), With<Camera>>,
 ) {
     let dt = time.delta_secs();
 
@@ -263,7 +263,7 @@ struct HandleMousePanObserver(Option<Entity>);
 fn add_window_observer(
     drag_start: On<Pointer<DragStart>>,
     mut commands: Commands,
-    render_targets: Query<&RenderTarget, With<PanCamera>>,
+    render_targets: Query<&RenderTarget, With<Pan2dCamera>>,
     primary_window: Single<Entity, With<PrimaryWindow>>,
 ) {
     for render_target in render_targets.iter() {
@@ -287,7 +287,7 @@ fn add_window_observer(
 fn remove_window_observer(
     drag_end: On<Pointer<DragEnd>>,
     mut commands: Commands,
-    render_targets: Query<&RenderTarget, With<PanCamera>>,
+    render_targets: Query<&RenderTarget, With<Pan2dCamera>>,
     mut handle_mouse_pan_observer: Query<&mut HandleMousePanObserver>,
     primary_window: Single<Entity, With<PrimaryWindow>>,
 ) {
@@ -309,7 +309,7 @@ fn remove_window_observer(
 
 fn handle_mouse_pan(
     drag: On<Pointer<Drag>>,
-    mut pan_cameras: Query<(&Camera, &GlobalTransform, &mut Transform, &PanCamera)>,
+    mut pan_cameras: Query<(&Camera, &GlobalTransform, &mut Transform, &Pan2dCamera)>,
 ) {
     for (camera, global_transform, mut transform, pan_camera_controller) in pan_cameras.iter_mut() {
         if !pan_camera_controller.enabled || !pan_camera_controller.mouse_pan_settings.enabled {

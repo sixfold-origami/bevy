@@ -385,7 +385,7 @@ bevy_camera_controller = ["bevy_internal/bevy_camera_controller"]
 free_camera = ["bevy_internal/free_camera"]
 
 # Enables the pan camera from bevy_camera_controller
-pan_camera = ["bevy_internal/pan_camera"]
+pan_2d_camera = ["bevy_internal/pan_2d_camera"]
 
 # Enable the Bevy Remote Protocol
 bevy_remote = ["bevy_internal/bevy_remote"]
@@ -5457,13 +5457,13 @@ category = "Shaders"
 wasm = true
 
 [[example]]
-name = "pan_camera_controller"
-path = "examples/camera/pan_camera_controller.rs"
+name = "pan_2d_camera_controller"
+path = "examples/camera/pan_2d_camera_controller.rs"
 doc-scrape-examples = true
-required-features = ["pan_camera"]
+required-features = ["pan_2d_camera"]
 
-[package.metadata.example.pan_camera_controller]
-name = "Pan Camera"
+[package.metadata.example.pan_2d_camera_controller]
+name = "Pan 2D Camera"
 description = "Example Pan-Camera Styled Camera Controller for 2D scenes"
 category = "Camera"
 wasm = true
